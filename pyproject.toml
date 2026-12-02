@@ -8,8 +8,12 @@ requires-python = ">=3.14"
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-ra --strict-markers"
+# Browser tests run on Chromium unless you pass --browser (see docs/TESTING.md).
+# When a browser test fails, its screenshot and Playwright trace are kept in test-results/.
+addopts = "-ra --strict-markers --screenshot=only-on-failure --tracing=retain-on-failure --output=test-results"
 markers = [
+    "unit: fast tests of domain, services and views (no browser, no live server)",
+    "api: REST API tests over HTTP against the live test server",
     "e2e: Playwright browser tests (slower)",
 ]
 

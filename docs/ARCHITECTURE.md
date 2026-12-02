@@ -235,14 +235,18 @@ Only the last 4 digits are stored. Full card numbers are never saved or logged.
 
 ## 8. REST API (`/api/v1/`)
 
+Built in `apps/api/` (thin DRF views over the same services as the web pages):
+
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| GET | `/coffees/` | Available coffee types |
-| GET | `/flavours/` | Available flavours |
-| POST | `/orders/quote/` | Price a draft (used for the live price) — nothing saved |
+| GET | `/coffees/` | Available coffee types, each with its lowest price |
+| GET | `/coffees/<slug>/` | One coffee type with its variants |
+| GET | `/options/` | Milks, syrups and sizes |
+| POST | `/orders/quote/` | Price a selection — nothing saved |
 | POST | `/orders/` | Create a pending order |
-| POST | `/orders/<number>/pay/` | Fake payment |
 | GET | `/orders/<number>/` | Order details |
+
+Still planned: `POST /orders/<number>/pay/` (fake payment through the API).
 
 Errors use one format: `{"error": {"code": "...", "message": "...", "fields": {...}}}`.
 

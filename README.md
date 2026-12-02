@@ -53,7 +53,13 @@ Edit the menu in the admin (`python manage.py createsuperuser`, then `/admin/`).
 ## Test & lint
 
 ```powershell
-pytest                 # all tests
-pytest -m "not e2e"    # skip browser tests
+pytest                                   # all tests (browser tests on Chromium)
+pytest -m unit                           # fast tests only
+pytest tests/api                         # REST API tests
+pytest tests/e2e                         # browser (UI) tests on Chromium
+pytest tests/e2e --browser chromium --browser firefox --browser webkit   # all 3 browsers
 ruff check . ; ruff format .
 ```
+
+Test structure, patterns (Page Object Model, Flow Model, shared API client) and more
+commands: [docs/TESTING.md](docs/TESTING.md).
