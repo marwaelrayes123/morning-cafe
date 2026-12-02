@@ -26,10 +26,11 @@ def test_normalize_removes_spaces_and_dashes():
 def test_fake_gateway_approves_and_declines():
     gateway = FakeCardGateway()
 
-    approved = gateway.charge(amount=Decimal("3"), card_number=APPROVED_TEST_CARD, description="t")
-    declined = gateway.charge(amount=Decimal("3"), card_number=DECLINED_TEST_CARD, description="t")
+    approved = gateway.charge(amount=Decimal(3), card_number=APPROVED_TEST_CARD, description="t")
+    declined = gateway.charge(amount=Decimal(3), card_number=DECLINED_TEST_CARD, description="t")
 
-    assert approved.approved and approved.reference.startswith("FAKE-")
+    assert approved.approved
+    assert approved.reference.startswith("FAKE-")
     assert not declined.approved
 
 

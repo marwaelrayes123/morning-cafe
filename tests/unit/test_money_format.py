@@ -12,7 +12,7 @@ from apps.web.templatetags.cafe_tags import format_money, money
     [
         (Decimal("52.00"), "52 kr."),
         (Decimal("52.50"), "52,50 kr."),
-        (Decimal("0"), "0 kr."),
+        (Decimal(0), "0 kr."),
         (Decimal("1250.00"), "1.250 kr."),
         (Decimal("1250.75"), "1.250,75 kr."),
     ],
@@ -28,6 +28,6 @@ def test_other_currencies_still_work():
 def test_filter_uses_shop_currency_and_optional_sign(settings):
     settings.CAFE_CURRENCY = "DKK"
 
-    assert money(Decimal("6")) == "6 kr."
-    assert money(Decimal("6"), "+") == "+ 6 kr."
+    assert money(Decimal(6)) == "6 kr."
+    assert money(Decimal(6), "+") == "+ 6 kr."
     assert money(None) == ""

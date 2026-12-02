@@ -1,5 +1,7 @@
 """API views: thin, like the web views. Read input -> call a service -> serialize the result."""
 
+from collections.abc import Mapping
+
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.request import Request
@@ -76,7 +78,7 @@ class OrderDetailView(APIView):
         return Response(OrderSerializer(order).data)
 
 
-def _price_selection(data) -> PricedDraft:
+def _price_selection(data: Mapping[str, object]) -> PricedDraft:
     """Validate the input shape, then let the service apply the menu rules and price it."""
     selection = OrderSelectionSerializer(data=data)
     selection.is_valid(raise_exception=True)

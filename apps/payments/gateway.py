@@ -24,11 +24,21 @@ class PaymentGateway(Protocol):
 class FakeCardGateway:
     """No real money. The declined test card is declined; every other valid card is approved."""
 
-    def charge(self, *, amount: Decimal, card_number: str, description: str) -> ChargeResult:
+    def charge(
+        self,
+        *,
+        amount: Decimal,  # noqa: ARG002 - part of the PaymentGateway interface; a fake charges nothing
+        card_number: str,
+        description: str,  # noqa: ARG002 - part of the PaymentGateway interface
+    ) -> ChargeResult:
         reference = "FAKE-" + secrets.token_hex(4).upper()
         if card_number == DECLINED_TEST_CARD:
-            return ChargeResult(False, reference, "Your card was declined. Please try another card.")
-        return ChargeResult(True, reference, "Payment approved.")
+            return ChargeResult(
+                approved=False,
+                reference=reference,
+                message="Your card was declined. Please try another card.",
+            )
+        return ChargeResult(approved=True, reference=reference, message="Payment approved.")
 
 
 def get_payment_gateway() -> PaymentGateway:

@@ -14,7 +14,7 @@ class Choice:
     name: str
     price: Decimal
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         price = to_money(self.price)
         if price < 0:
             raise ValueError(f"Price cannot be negative: {self.name}")

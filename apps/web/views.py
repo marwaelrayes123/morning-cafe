@@ -2,9 +2,11 @@
 
 from django.conf import settings
 from django.contrib import messages
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.menu.models import CoffeeVariant
 from apps.menu.services import MenuService
 from apps.ordering.builder import DraftError
 from apps.orders.models import Order
@@ -13,7 +15,7 @@ from apps.payments.gateway import APPROVED_TEST_CARD, DECLINED_TEST_CARD
 from apps.payments.models import Payment
 from apps.payments.services import PaymentService
 
-from .draft_session import DraftSession
+from .draft_session import DraftSelection, DraftSession
 from .forms import PaymentForm
 
 PREP_STAGES = [
@@ -24,7 +26,7 @@ PREP_STAGES = [
 ]
 
 
-def home(request):
+def home(request: HttpRequest) -> HttpResponse:
     """Welcome page: short intro and a button to the menu."""
     steps = [
         ("☕", "Pick a coffee", "Choose your favourite and how you like it."),
@@ -37,12 +39,12 @@ def home(request):
 # --- Menu -------------------------------------------------------------------
 
 
-def menu(request):
+def menu(request: HttpRequest) -> HttpResponse:
     """Step 1: all coffee types."""
     return render(request, "web/menu.html", {"coffees": MenuService.coffees()})
 
 
-def coffee_detail(request, slug):
+def coffee_detail(request: HttpRequest, slug: str) -> HttpResponse:
     """Step 2: the sub-categories (variants) of one coffee type."""
     coffee = get_object_or_404(MenuService.coffee_with_variants(), slug=slug)
     return render(request, "web/coffee.html", {"coffee": coffee, "variants": coffee.available_variants})
@@ -52,7 +54,7 @@ def coffee_detail(request, slug):
 # Order of steps: variant -> milk (if it contains milk) -> syrup (if allowed) -> size -> review.
 
 
-def _next_step(variant, selection) -> str:
+def _next_step(variant: CoffeeVariant, selection: DraftSelection) -> str:
     """The first step the customer still has to do."""
     if variant.contains_milk and not selection.milk:
         return "web:order_milk"
@@ -63,12 +65,12 @@ def _next_step(variant, selection) -> str:
     return "web:order_review"
 
 
-def _current_variant(selection):
+def _current_variant(selection: DraftSelection) -> CoffeeVariant | None:
     return MenuService.variants().filter(slug=selection.variant).first()
 
 
 @require_POST
-def order_start(request):
+def order_start(request: HttpRequest) -> HttpResponse:
     """A variant was chosen: start a new draft and go to the next step."""
     variant = get_object_or_404(MenuService.variants(), slug=request.POST.get("variant"))
     draft = DraftSession(request.session)
@@ -77,7 +79,7 @@ def order_start(request):
 
 
 @require_http_methods(["GET", "POST"])
-def order_milk(request):
+def order_milk(request: HttpRequest) -> HttpResponse:
     """Step 3a: type of milk (only for coffees that contain milk)."""
     draft = DraftSession(request.session)
     variant = _current_variant(draft.get())
@@ -98,7 +100,7 @@ def order_milk(request):
 
 
 @require_http_methods(["GET", "POST"])
-def order_syrup(request):
+def order_syrup(request: HttpRequest) -> HttpResponse:
     """Step 3b: optional flavour syrup."""
     draft = DraftSession(request.session)
     selection = draft.get()
@@ -123,7 +125,7 @@ def order_syrup(request):
 
 
 @require_http_methods(["GET", "POST"])
-def order_size(request):
+def order_size(request: HttpRequest) -> HttpResponse:
     """Step 3c: cup size."""
     draft = DraftSession(request.session)
     selection = draft.get()
@@ -152,7 +154,7 @@ def order_size(request):
 
 
 @require_http_methods(["GET", "POST"])
-def order_review(request):
+def order_review(request: HttpRequest) -> HttpResponse:
     """Step 4: tell the price. "Agree & pay" places the order."""
     draft = DraftSession(request.session)
     selection = draft.get()
@@ -173,7 +175,7 @@ def order_review(request):
 
 
 @require_http_methods(["GET", "POST"])
-def order_pay(request, number):
+def order_pay(request: HttpRequest, number: str) -> HttpResponse:
     """Step 5: fake card payment."""
     order = get_object_or_404(Order, number=number)
     if order.is_paid:
@@ -199,7 +201,7 @@ def order_pay(request, number):
     return render(request, "web/pay.html", context)
 
 
-def order_preparing(request, number):
+def order_preparing(request: HttpRequest, number: str) -> HttpResponse:
     """Step 6a: animation while the barista makes the coffee."""
     order = get_object_or_404(Order, number=number)
     if not order.is_paid:
@@ -220,7 +222,7 @@ def order_preparing(request, number):
     return render(request, "web/preparing.html", context)
 
 
-def order_ready(request, number):
+def order_ready(request: HttpRequest, number: str) -> HttpResponse:
     """Step 6b: the coffee is ready to pick up."""
     order = get_object_or_404(Order, number=number)
     if not order.is_paid:
@@ -233,7 +235,7 @@ def order_ready(request, number):
 # --- Helpers -------------------------------------------------------------------
 
 
-def _restart(request, message: str):
+def _restart(request: HttpRequest, message: str) -> HttpResponse:
     messages.info(request, message)
     return redirect("web:menu")
 

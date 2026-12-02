@@ -1,7 +1,7 @@
 import re
-from datetime import date
 
 from django import forms
+from django.utils import timezone
 
 from apps.payments.validators import is_luhn_valid, normalize_card_number
 
@@ -48,7 +48,7 @@ class PaymentForm(forms.Form):
         if not match:
             raise forms.ValidationError("Use the format MM/YY, e.g. 12/30.")
         month, year = int(match[1]), 2000 + int(match[2])
-        today = date.today()
+        today = timezone.localdate()  # today in the shop's time zone (settings.TIME_ZONE)
         if (year, month) < (today.year, today.month):
             raise forms.ValidationError("This card has expired.")
         return value

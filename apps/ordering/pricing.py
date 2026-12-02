@@ -20,7 +20,7 @@ class Quote:
 
     @property
     def total(self) -> Decimal:
-        return to_money(sum((line.amount for line in self.lines), Decimal("0")))
+        return to_money(sum((line.amount for line in self.lines), Decimal(0)))
 
 
 class PricingStrategy(Protocol):

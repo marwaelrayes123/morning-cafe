@@ -22,8 +22,66 @@ line-length = 110
 target-version = "py314"
 extend-exclude = ["**/migrations/**"]
 
+# Static analysis: `ruff check .` (rules below) + `ruff format --check .` (formatting).
+# See docs/CODE_STANDARDS.md for what each rule group means and why some rules are switched off.
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "B", "UP", "DJ", "SIM"]  # N = PEP 8 naming
+select = [
+    # Style and correctness
+    "E", "W",   # pycodestyle: PEP 8 layout
+    "F",        # Pyflakes: unused imports/variables, undefined names
+    "I",        # isort: import order
+    "N",        # pep8-naming: PEP 8 names
+    "UP",       # pyupgrade: modern Python syntax
+    "B",        # flake8-bugbear: likely bugs
+    "A",        # shadowing Python builtins
+    "ANN",      # type hints on functions
+    "ARG",      # unused arguments
+    "BLE",      # no bare `except Exception`
+    "FBT",      # no confusing True/False positional arguments
+    "DTZ",      # timezone-aware dates and times
+    "S",        # flake8-bandit: security
+    "T20",      # no leftover print()
+    "ERA",      # no commented-out code
+    # Simplicity and readability
+    "SIM", "C4", "PIE", "RET", "RSE", "FURB", "FLY", "PERF", "ISC", "ICN",
+    "PL",       # Pylint: complexity, magic numbers, too many arguments...
+    "RUF",      # Ruff's own rules
+    "SLF", "TID", "PGH", "G", "LOG",
+    # Frameworks
+    "DJ",       # Django conventions
+    "PT",       # pytest conventions
+]
+ignore = [
+    "RUF012",   # Django/DRF settings are class-level lists by design (Meta.fields, list_display...)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",     # `assert` is how pytest checks results
+    "ANN",      # tests and fixtures are typed by pytest, not by hand
+    "ARG001",   # fixtures are often requested only for their side effect (e.g. loading the menu)
+    "PLR2004",  # expected values in tests are meant to be literal ("73 kr.", 404)
+]
+"tests/e2e/pages/**" = [
+    "PLC0415",  # pages that lead to each other import lazily to avoid circular imports
+]
+"apps/*/views.py" = [
+    "ARG002",   # Django/DRF pass `request` to every view method, even when it is not used
+]
+"apps/*/management/commands/*.py" = [
+    "ARG002",   # Django passes *args/**options to every command
+]
+"scripts/**" = [
+    "T201",     # command-line scripts report progress with print()
+    "S603",     # runs pytest with arguments the developer typed, no shell
+    "S314",     # parses the JUnit XML that pytest just wrote, not untrusted input
+]
+"manage.py" = [
+    "PLC0415",  # Django's standard manage.py imports inside main()
+]
+
+[tool.ruff.lint.pylint]
+max-args = 6    # the menu seed helper takes 3 values + 3 keyword-only options
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config", "tests"]

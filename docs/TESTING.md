@@ -82,3 +82,20 @@ pytest tests/e2e --headed --slowmo 300 -k declined
 ```
 
 `--browser` only affects UI tests; unit and API tests run once whatever you pass.
+
+## HTML report
+
+`scripts/test_report.py` runs pytest with the arguments you give it and writes
+`reports/test-report.html` (plus `reports/junit.xml`). It needs no extra packages and exits with
+pytest's exit code. Add `--open` to open the report in your browser.
+
+```powershell
+python scripts/test_report.py --open                 # all tests
+python scripts/test_report.py tests/api --open       # API tests only
+python scripts/test_report.py -m unit --open         # unit tests only
+python scripts/test_report.py tests/e2e --browser chromium --browser firefox --browser webkit --open
+```
+
+The report shows a pass/fail banner, a box per test layer (UI tests split per browser), and every
+test with its result and time. A failed test shows its error message under its name.
+`reports/` is not committed to git.

@@ -29,7 +29,7 @@ class PricedDraft:
     size: Size
 
 
-def _choice(item) -> Choice:
+def _choice(item: CoffeeVariant | MilkOption | Syrup | Size) -> Choice:
     return Choice(slug=item.slug, name=item.name, price=item.price)
 
 

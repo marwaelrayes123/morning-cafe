@@ -5,7 +5,7 @@ Usage:
     {{ variant.price|money }}        -> "52 kr."   (DKK)
     {{ variant.price|money:"+" }}    -> "+ 6 kr."
     {% syrup_bottle syrup.name syrup.color %}
-    {% milk_carton milk.name milk.color milk.is_plant_based %}
+    {% milk_carton milk.name milk.color plant_based=milk.is_plant_based %}
     {% static_versioned "web/css/site.css" %}  -> "/static/web/css/site.css?v=1764240000"
 """
 
@@ -45,7 +45,7 @@ def format_money(value: Decimal, currency: str) -> str:
 
 
 @register.filter
-def money(value, sign: str = "") -> str:
+def money(value: Decimal | int | str | None, sign: str = "") -> str:
     if value in (None, ""):
         return ""
     text = format_money(value, settings.CAFE_CURRENCY)
@@ -64,7 +64,7 @@ def _shade(hex_color: str, factor: float) -> str:
 
 
 @register.inclusion_tag("web/partials/syrup_bottle.html")
-def syrup_bottle(name: str, color: str, css_class: str = ""):
+def syrup_bottle(name: str, color: str, css_class: str = "") -> dict[str, object]:
     """A syrup bottle filled with `color`, with `name` on the label."""
     label = name.upper()
     return {
@@ -81,7 +81,9 @@ def syrup_bottle(name: str, color: str, css_class: str = ""):
 
 
 @register.inclusion_tag("web/partials/milk_carton.html")
-def milk_carton(name: str, color: str, plant_based: bool = False, css_class: str = ""):
+def milk_carton(
+    name: str, color: str, *, plant_based: bool = False, css_class: str = ""
+) -> dict[str, object]:
     """A milk carton with a band in `color` and the milk's name, e.g. "OAT" for "Oat milk"."""
     label = name.removesuffix(" milk").removesuffix(" Milk").upper()
     return {

@@ -36,7 +36,8 @@ def test_full_order_with_milk_and_syrup(client, menu, instant_prep):
     response = client.post(reverse("web:order_milk"), {"milk": "oat-milk"})
     assert response.url == reverse("web:order_syrup")
     syrup_page = client.get(response.url).content.decode()
-    assert "CARAMEL" in syrup_page and "LAVENDER" in syrup_page
+    assert "CARAMEL" in syrup_page
+    assert "LAVENDER" in syrup_page
 
     response = client.post(reverse("web:order_syrup"), {"syrup": "caramel"})
     assert response.url == reverse("web:order_size")
@@ -46,8 +47,10 @@ def test_full_order_with_milk_and_syrup(client, menu, instant_prep):
 
     # The price is shown before paying, with the syrup bottle next to the drink
     review = client.get(reverse("web:order_review")).content.decode()
-    assert "73 kr." in review and "Agree &amp; pay" in review  # 48 + 6 + 5 + 14
-    assert "Caramel syrup" in review and 'aria-label="Caramel syrup bottle"' in review
+    assert "73 kr." in review  # 48 + 6 + 5 + 14
+    assert "Agree &amp; pay" in review
+    assert "Caramel syrup" in review
+    assert 'aria-label="Caramel syrup bottle"' in review
 
     response = client.post(reverse("web:order_review"))
     order = Order.objects.get()
@@ -82,7 +85,8 @@ def test_americano_goes_to_syrup_and_can_skip_it(client, menu):
 
     client.post(reverse("web:order_size"), {"size": "small"})
     review = client.get(reverse("web:order_review")).content.decode()
-    assert "38 kr." in review and "syrup bottle" not in review
+    assert "38 kr." in review
+    assert "syrup bottle" not in review
 
 
 def test_size_page_sends_you_back_to_syrup_if_skipped(client, menu):

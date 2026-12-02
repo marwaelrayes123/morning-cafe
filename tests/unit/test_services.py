@@ -92,7 +92,9 @@ def test_approved_payment_marks_order_paid(menu):
     order.refresh_from_db()
     assert payment.status == Payment.Status.APPROVED
     assert payment.card_last4 == "4242"
-    assert order.is_paid and order.customer_name == "Sara" and order.paid_at
+    assert order.is_paid
+    assert order.customer_name == "Sara"
+    assert order.paid_at
 
 
 def test_declined_payment_marks_order_failed_and_allows_retry(menu):

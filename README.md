@@ -58,8 +58,11 @@ pytest -m unit                           # fast tests only
 pytest tests/api                         # REST API tests
 pytest tests/e2e                         # browser (UI) tests on Chromium
 pytest tests/e2e --browser chromium --browser firefox --browser webkit   # all 3 browsers
-ruff check . ; ruff format .
+python scripts/test_report.py --open      # run tests + HTML report in reports/
+python scripts/check_code.py              # static analysis: ruff, formatting, Django checks
 ```
+
+Code rules and why some are switched off: [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md).
 
 Test structure, patterns (Page Object Model, Flow Model, shared API client) and more
 commands: [docs/TESTING.md](docs/TESTING.md).

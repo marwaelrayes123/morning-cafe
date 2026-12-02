@@ -14,7 +14,7 @@ ESPRESSO = Choice("doppio", "Doppio", Decimal("2.80"))
 OAT = Choice("oat-milk", "Oat milk", Decimal("0.50"))
 LARGE = Choice("large", "Large", Decimal("1.10"))
 VANILLA = Choice("vanilla", "Vanilla", Decimal("0.60"))
-SMALL = Choice("small", "Small", Decimal("0"))
+SMALL = Choice("small", "Small", Decimal(0))
 
 
 def test_builds_a_milk_coffee():
@@ -98,8 +98,8 @@ def test_price_without_milk_has_no_milk_line():
 
 
 def test_choice_rejects_negative_price():
-    with pytest.raises(ValueError):
-        Choice("x", "X", Decimal("-1"))
+    with pytest.raises(ValueError, match="cannot be negative"):
+        Choice("x", "X", Decimal(-1))
 
 
 def test_money_rounds_half_up_to_cents():

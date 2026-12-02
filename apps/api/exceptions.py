@@ -5,6 +5,7 @@
 
 from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
 
@@ -16,7 +17,7 @@ class InvalidOrderError(APIException):
     default_detail = "This order is not valid."
 
 
-def api_exception_handler(exc, context):
+def api_exception_handler(exc: Exception, context: dict[str, object]) -> Response | None:
     """DRF exception handler (settings.REST_FRAMEWORK["EXCEPTION_HANDLER"])."""
     response = exception_handler(exc, context)
     if response is None:

@@ -5,6 +5,8 @@ It stores slugs only; prices are always looked up fresh from the menu by OrderSe
 
 from dataclasses import dataclass
 
+from django.contrib.sessions.backends.base import SessionBase
+
 SESSION_KEY = "order_draft"
 
 
@@ -17,7 +19,7 @@ class DraftSelection:
 
 
 class DraftSession:
-    def __init__(self, session) -> None:
+    def __init__(self, session: SessionBase) -> None:
         self._session = session
 
     def get(self) -> DraftSelection:

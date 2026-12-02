@@ -4,6 +4,7 @@ Running it again updates existing rows (matched by slug) instead of duplicating 
 Prices are in Danish kroner.
 """
 
+from collections.abc import Iterable
 from decimal import Decimal
 
 from django.db import transaction
@@ -31,7 +32,15 @@ CINNAMON = _layer("Cinnamon", "#a0592b", 0.15, "topping")
 COLD_BREW = _layer("Cold brew", "#3b2012", 3)
 
 
-def _variant(name, description, price, *, milk=False, syrup=True, layers=()):
+def _variant(
+    name: str,
+    description: str,
+    price: str,
+    *,
+    milk: bool = False,
+    syrup: bool = True,
+    layers: Iterable[dict] = (),
+) -> dict:
     return {
         "name": name,
         "description": description,
