@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}
+{% load static cafe_tags %}
+
+{% block title %}Choose a size · Morning Cafe{% endblock %}
+
+{% block content %}
+{% include "web/partials/steps.html" with current=3 %}
+
+<header class="page-header">
+  {% if variant.allows_syrup %}
+    <a class="back-link" href="{% url 'web:order_syrup' %}">← Change syrup</a>
+  {% elif variant.contains_milk %}
+    <a class="back-link" href="{% url 'web:order_milk' %}">← Change milk</a>
+  {% else %}
+    <a class="back-link" href="{% url 'web:coffee' variant.coffee.slug %}">← Back to {{ variant.coffee.name }}</a>
+  {% endif %}
+  <h1>What size {{ variant.name }}?</h1>
+  <p class="lead">
+    {% if milk or syrup %}With {% if milk %}{{ milk.name|lower }}{% endif %}{% if milk and syrup %} and {% endif %}{% if syrup %}{{ syrup.name|lower }} syrup{% endif %}. {% endif %}Pick the cup that fits your morning.
+  </p>
+</header>
+
+<form method="post" class="shelf-grid shelf-grid--sizes">
+  {% csrf_token %}
+  {% for size in sizes %}
+    <button class="shelf-card size-card" type="submit" name="size" value="{{ size.slug }}">
+      <span class="shelf-card-art size-art" aria-hidden="true">
+        <img class="size-photo size-photo--{{ forloop.counter }}" src="{% static variant.photo %}" alt="">
+      </span>
+      <span class="option-title">{{ size.name }}</span>
+      <span class="option-text">{{ size.volume_ml }} ml</span>
+      <span class="price-tag">{% if size.price %}{{ size.price|money:"+" }}{% else %}Included{% endif %}</span>
+    </button>
+  {% endfor %}
+</form>
+{% endblock %}

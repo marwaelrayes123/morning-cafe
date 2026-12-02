@@ -1,0 +1,44 @@
+{% extends "web/base.html" %}
+{% load static cafe_tags %}
+
+{% block title %}Your order · Morning Cafe{% endblock %}
+
+{% block content %}
+{% include "web/partials/steps.html" with current=4 %}
+
+<section class="review">
+  <figure class="choice-photo photo-stack">
+    <img src="{% static priced.variant.photo %}" alt="{{ priced.variant.name }}">
+    {% if priced.syrup %}{% syrup_bottle priced.syrup.name priced.syrup.color "bottle-overlay" %}{% endif %}
+    <figcaption>{{ priced.variant.ingredients|join:" · " }}{% if priced.syrup %} · {{ priced.syrup.name }} syrup{% endif %}</figcaption>
+  </figure>
+
+  <div class="receipt">
+    <h1>Here's your {{ priced.variant.name }}</h1>
+    <p class="lead">Please check your order and the price.</p>
+
+    <table class="price-table" data-testid="price-lines">
+      <tbody>
+        {% for line in priced.quote.lines %}
+          <tr>
+            <th scope="row">{{ line.label }}</th>
+            <td>{% if forloop.first %}{{ line.amount|money }}{% else %}{{ line.amount|money:"+" }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <td data-testid="total">{{ priced.quote.total|money }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <form method="post" class="actions">
+      {% csrf_token %}
+      <button class="button" type="submit">Agree &amp; pay {{ priced.quote.total|money }}</button>
+      <a class="button button-secondary" href="{% url 'web:coffee' priced.variant.coffee.slug %}">Change my order</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}
+{% load static cafe_tags %}
+
+{% block title %}Ready for pickup · Morning Cafe{% endblock %}
+
+{% block content %}
+{% include "web/partials/steps.html" with current=6 %}
+
+<section class="ready">
+  <div class="ready-art">
+    <img class="ready-photo" src="{% static order.photo %}" alt="Your {{ order.variant_name }}">
+    <span class="ready-check" aria-hidden="true">✓</span>
+    {% if order.syrup_name %}{% syrup_bottle order.syrup_name order.syrup_color "bottle-beside" %}{% endif %}
+  </div>
+
+  <h1>Your {{ order.variant_name }} is ready, {{ order.customer_name }}!</h1>
+  <p class="lead">Please pick it up at the counter. Enjoy! ☕</p>
+
+  <div class="pickup-ticket">
+    <span>Order number</span>
+    <strong data-testid="order-number">{{ order.number }}</strong>
+  </div>
+
+  <table class="price-table price-table--compact">
+    <tbody>
+      {% for label, amount in order.price_lines %}
+        <tr><th scope="row">{{ label }}</th><td>{{ amount|money }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Paid</th><td>{{ order.total|money }}</td></tr>
+    </tfoot>
+  </table>
+
+  <a class="button" href="{% url 'web:menu' %}">Order another coffee</a>
+</section>
+{% endblock %}

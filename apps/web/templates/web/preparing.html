@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}
+{% load static %}
+
+{% block title %}Preparing your coffee · Morning Cafe{% endblock %}
+
+{% block extra_head %}
+  {# Works without JavaScript: the browser moves to the "ready" page when the coffee is done. #}
+  <meta http-equiv="refresh" content="{{ remaining|add:1 }};url={% url 'web:order_ready' order.number %}">
+{% endblock %}
+
+{% block content %}
+{% include "web/partials/steps.html" with current=6 %}
+
+<section class="preparing" style="--prep: {{ prep_seconds }}s; --elapsed: -{{ elapsed }}s;">
+  <h1>Preparing your {{ order.variant_name }}…</h1>
+  <p class="lead">Thank you, {{ order.customer_name }}! Our barista is on it.</p>
+
+  <figure class="prep-photo">
+    <img src="{% static 'web/img/coffee/preparing.jpg' %}" alt="Espresso pouring from the machine into a cup">
+    <span class="prep-spinner" aria-hidden="true"></span>
+  </figure>
+
+  <div class="progress" role="progressbar" aria-label="Preparing">
+    <span></span>
+  </div>
+
+  <ol class="prep-stages">
+    {% for label, start in stages %}
+      <li style="animation-delay: calc({{ start }}s + var(--elapsed));">{{ label }}</li>
+    {% endfor %}
+  </ol>
+
+  <p class="order-number">Order <strong>{{ order.number }}</strong></p>
+  <p class="muted"><a href="{% url 'web:order_ready' order.number %}">Is it ready?</a></p>
+</section>
+{% endblock %}
